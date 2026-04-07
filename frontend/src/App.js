@@ -9,6 +9,10 @@ import Workflows from "./pages/Workflows";
 import UserManagement from "./pages/admin/UserManagement";
 import AuditLogs from "./pages/admin/AuditLogs";
 import EmployeeDirectory from "./pages/EmployeeDirectory";
+import TeamCalendar from "./pages/TeamCalendar";
+import Analytics from "./pages/Analytics";
+import HolidayCalendar from "./pages/HolidayCalendar";
+import SuggestionsComplaints from "./pages/SuggestionsComplaints";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SocketProvider from "./components/SocketProvider";
 
@@ -28,6 +32,10 @@ function App() {
           <Route path="/my-requests" element={<ProtectedRoute><MyRequests /></ProtectedRoute>} />
           <Route path="/workflows" element={<ProtectedRoute><Workflows /></ProtectedRoute>} />
           <Route path="/employees" element={<ProtectedRoute><EmployeeDirectory /></ProtectedRoute>} />
+          <Route path="/team-calendar" element={<ProtectedRoute><TeamCalendar /></ProtectedRoute>} />
+          <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+          <Route path="/holidays" element={<ProtectedRoute><HolidayCalendar /></ProtectedRoute>} />
+          <Route path="/feedback" element={<ProtectedRoute><SuggestionsComplaints /></ProtectedRoute>} />
 
           {/* Admin */}
           <Route path="/admin/users" element={<ProtectedRoute><UserManagement /></ProtectedRoute>} />

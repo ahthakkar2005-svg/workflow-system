@@ -139,6 +139,10 @@ export default function Approvals() {
                           New
                         </span>
                       )}
+                      {/* Ticket Number */}
+                      <span className="text-blue-400 font-mono text-xs font-semibold bg-blue-500/10 border border-blue-500/20 px-2 py-1 rounded-lg">
+                        {r.ticketNumber || "—"}
+                      </span>
                       {/* Request Type Badge */}
                       <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border inline-flex items-center gap-1.5 ${tc.color}`}>
                         <span>{tc.icon}</span> {r.requestType || "General"}

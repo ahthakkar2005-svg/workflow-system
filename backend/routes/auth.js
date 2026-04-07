@@ -10,7 +10,7 @@ const router = express.Router();
 // REGISTER
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: "Name, email, and password are required." });
@@ -26,7 +26,7 @@ router.post("/register", async (req, res) => {
       name,
       email,
       password: hashed,
-      role: role || "user"
+      role: "user" // Role is always "user" — only admin can promote via User Management
     });
 
     await user.save();

@@ -104,8 +104,8 @@ export default function EmployeeDirectory() {
                                     <div
                                         key={emp._id}
                                         className={`glass rounded-2xl p-5 cursor-pointer transition-all duration-300 group anim-hidden animate-fade-in-up ${selectedEmployee?._id === emp._id
-                                                ? "ring-2 ring-blue-500/40 shadow-lg shadow-blue-500/10"
-                                                : "hover:bg-gray-800/30 card-hover"
+                                            ? "ring-2 ring-blue-500/40 shadow-lg shadow-blue-500/10"
+                                            : "hover:bg-gray-800/30 card-hover"
                                             }`}
                                         style={{ animationDelay: `${i * 60}ms` }}
                                         onClick={() => viewDetails(emp)}
@@ -165,7 +165,95 @@ export default function EmployeeDirectory() {
                                         <p className="text-gray-500 text-xs">{selectedEmployee.designation} • {selectedEmployee.department}</p>
                                     </div>
                                 </div>
+                                <button
+                                    onClick={() => {
+                                        const token = localStorage.getItem("token");
+                                        window.open(`${process.env.REACT_APP_API_URL || "http://localhost:5000"}/api/reports/leave-report/${selectedEmployee._id}?token=${token}`, "_blank");
+                                    }}
+                                    className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold hover:bg-red-500/20 transition-all"
+                                >
+                                    <span>📄</span> Download Leave Report (PDF)
+                                </button>
                             </div>
+
+                            {/* Attendance Overview */}
+                            {leaveDetail && (
+                                <div className="glass rounded-2xl p-5 animate-scale-in" style={{ animationDelay: '0.05s' }}>
+                                    <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                                        <span>📊</span> Attendance Overview
+                                    </h3>
+                                    {(() => {
+                                        const totalUsed = leaveDetail.usedLeaves?.total || 0;
+                                        // Assume 22 working days per month, 12 months = 264 working days/year
+                                        const now = new Date();
+                                        const startOfYear = new Date(now.getFullYear(), 0, 1);
+                                        let workingDaysSoFar = 0;
+                                        const d = new Date(startOfYear);
+                                        while (d <= now) {
+                                            const day = d.getDay();
+                                            if (day !== 0 && day !== 6) workingDaysSoFar++;
+                                            d.setDate(d.getDate() + 1);
+                                        }
+                                        const presentDays = Math.max(0, workingDaysSoFar - totalUsed);
+                                        const attendancePct = workingDaysSoFar > 0 ? Math.round((presentDays / workingDaysSoFar) * 100) : 100;
+                                        const pendingDays = leaveDetail.pendingDays || 0;
+
+                                        return (
+                                            <div className="space-y-4">
+                                                {/* Attendance Ring */}
+                                                <div className="flex items-center gap-5">
+                                                    <div className="relative w-20 h-20">
+                                                        <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 36 36">
+                                                            <path className="text-gray-700" stroke="currentColor" strokeWidth="3" fill="none" d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                            <path className={attendancePct >= 80 ? "text-emerald-400" : attendancePct >= 60 ? "text-amber-400" : "text-red-400"} stroke="currentColor" strokeWidth="3" strokeDasharray={`${attendancePct}, 100`} strokeLinecap="round" fill="none" d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                        </svg>
+                                                        <div className="absolute inset-0 flex items-center justify-center">
+                                                            <span className={`text-sm font-bold ${attendancePct >= 80 ? "text-emerald-400" : attendancePct >= 60 ? "text-amber-400" : "text-red-400"}`}>{attendancePct}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="space-y-1.5">
+                                                        <p className="text-xs text-gray-400">Year to Date</p>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                                            <span className="text-xs text-gray-300">Present: <strong className="text-white">{presentDays}</strong> days</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="w-2 h-2 rounded-full bg-red-400"></span>
+                                                            <span className="text-xs text-gray-300">Absent: <strong className="text-white">{totalUsed}</strong> days</span>
+                                                        </div>
+                                                        {pendingDays > 0 && (
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                                                                <span className="text-xs text-gray-300">Pending: <strong className="text-amber-400">{pendingDays}</strong> days</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* Per-type breakdown */}
+                                                <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-700/50">
+                                                    {[
+                                                        { key: "casual", label: "Casual", icon: "🌴", color: "text-cyan-400" },
+                                                        { key: "sick", label: "Sick", icon: "🏥", color: "text-orange-400" },
+                                                        { key: "earned", label: "Earned", icon: "⭐", color: "text-purple-400" },
+                                                    ].map(lt => (
+                                                        <div key={lt.key} className="text-center p-2 rounded-lg bg-gray-800/30">
+                                                            <span className="text-sm block">{lt.icon}</span>
+                                                            <p className={`text-lg font-bold ${lt.color}`}>{leaveDetail.usedLeaves?.[lt.key] || 0}</p>
+                                                            <p className="text-[10px] text-gray-500">{lt.label} Used</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+                                                {/* Working days info */}
+                                                <div className="text-[10px] text-gray-500 text-center">
+                                                    {workingDaysSoFar} working days elapsed this year
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+                            )}
 
                             {/* Leave Balance */}
                             {leaveDetail && (
@@ -249,7 +337,7 @@ export default function EmployeeDirectory() {
                                             <div key={leave._id || i} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-800/30 transition-all">
                                                 <div className="flex items-center gap-2">
                                                     <span className={`w-2 h-2 rounded-full ${leave.status === "Approved" ? "bg-emerald-400" :
-                                                            leave.status === "Rejected" ? "bg-red-400" : "bg-amber-400"
+                                                        leave.status === "Rejected" ? "bg-red-400" : "bg-amber-400"
                                                         }`}></span>
                                                     <div>
                                                         <p className="text-xs text-white truncate max-w-[140px]">{leave.title}</p>
@@ -257,7 +345,7 @@ export default function EmployeeDirectory() {
                                                     </div>
                                                 </div>
                                                 <span className={`text-[10px] font-semibold ${leave.status === "Approved" ? "text-emerald-400" :
-                                                        leave.status === "Rejected" ? "text-red-400" : "text-amber-400"
+                                                    leave.status === "Rejected" ? "text-red-400" : "text-amber-400"
                                                     }`}>{leave.status}</span>
                                             </div>
                                         ))}
